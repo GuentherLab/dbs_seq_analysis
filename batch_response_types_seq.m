@@ -8,9 +8,9 @@ setpaths_dbs_seq()
 subject_list_filename = [PATH_DBSSEQ_CODE, filesep, 'dbs_seq_subjects_master.tsv']; 
 
 
-freq_bands_to_analyze = {'beta','hg'}; 
+% freq_bands_to_analyze = {'beta','hg'}; 
 % freq_bands_to_analyze = {'beta'}; 
-% freq_bands_to_analyze = {'hg'}; 
+freq_bands_to_analyze = {'hg'}; 
 
 op.art_crit = 'G'; 
 op.denoise_string = '_not_denoised'; %%% comment out??

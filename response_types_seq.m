@@ -21,6 +21,7 @@ setpaths_dbs_seq();
 field_default('op','resp_signal','hg'); 
 field_default('op','baseline_method','subtract_then_divide'); % options: 'divide_then_subtract','subtract'
 field_default('op','max_timecourse_base_ratio',50); % in each trial, if ratio of timecourse avg to baseline is higher than this, exclude the trial
+field_default('op','tuning_epochs',{'vis_audio_stim','prep','speech'}); % look at syl tuning in these epochs
 
 SESSION = 'intraop';
 TASK = 'smsl'; 
@@ -59,7 +60,7 @@ stim_info = load_seq_stim_info(PATH_STIM_INFO_TABLE); % list of phonemes for all
 ......     even though the intended target for baseline is slightly before vis onset, because some subjects (DM1047) are missing some vis onset timing market
 ......     and we know that audio onset very reliably comes 1sec after visual onest
 %%% baseline should end at least a few 100ms before visual stim onset in order to not include anticipatory activity in baseline
-epochs = table({'prebase';'base';'postbase';'visual_stim';'vis_audio_stim';'delay';'prep';'speech';'postprod'},'VariableNames',{'epoch'});
+epochs = table({'prebase';'base';'postbase';'visual_stim';'vis_audio_stim';'delay';'prep';'speech';'postspeech'},'VariableNames',{'epoch'});
 epochs.Properties.RowNames = epochs.epoch;
 epochs.onset = cell(height(epochs),1);
 epochs.offset = cell(height(epochs),1);
@@ -84,17 +85,17 @@ epochs.dur_fix('delay') = 0.8; % approx time between audio stim offset and go be
     epochs.offset{'delay'} = 't_aud_go_on'; 
 epochs.dur_fix('prep') = 0.7; % estimated reaction time - between go-on and speech osnet
     epochs.onset{'prep'} = 't_aud_go_on'; 
-    epochs.offset{'prep'} = 't_prod_on'; 
+    epochs.offset{'prep'} = 't_speech_on'; 
 epochs.dur_fix('speech') = 0.5; % approx avg speech duration... stim audio target = 380ms
-    epochs.onset{'speech'} = 't_prod_on'; 
-    epochs.offset{'speech'} = 't_prod_off'; 
+    epochs.onset{'speech'} = 't_speech_on'; 
+    epochs.offset{'speech'} = 't_speech_off'; 
     epochs.early_overlap_allowed('speech') = true; % we allow the speech epoch to consume preceding epochs; we don't have enough trials to throw out early response trials
-epochs.dur_fix('postprod') = 2;             % post speech epoch - look for beta rebound here
-    epochs.onset{'postprod'} = {'t_prod_off',0}; 
-    epochs.offset{'postprod'} = {'t_prod_off',2}; 
+epochs.dur_fix('postspeech') = 2;             % post speech epoch - look for beta rebound here
+    epochs.onset{'postspeech'} = {'t_speech_off',0}; 
+    epochs.offset{'postspeech'} = {'t_speech_off',2}; 
     
 op.epochs = epochs; 
-
+n_tuning_epochs = length(op.tuning_epochs); 
 
 % 'base' = average durng pre-visual-stim baseline
 % all response values except 'base' are baseline-normalized by dividing by that trial's baseline average... 'base' records the absolute value of the baseline
@@ -104,7 +105,7 @@ nans_tr = nan(ntrials,1);
 cel_tr = cell(ntrials,1); 
 
 % info about our trial timing analysis window
-trials = renamevars(trials,{'starts','ends','duration'}, {'t_prod_on','t_prod_off','dur_prod'}); % make it clear that these times demarcate speech production window
+trials = renamevars(trials,{'starts','ends','duration'}, {'t_speech_on','t_speech_off','dur_speech'}); % make it clear that these times demarcate speech speechuction window
 trials.id = [];
 trials.t_vis_syl_on = trials_with_stim_timing.visual_onset; % these are nan for half of trials in DM1047
 trials.t_aud_syl_on = trials_with_stim_timing.audio_onset;
@@ -112,7 +113,7 @@ trials.t_aud_syl_off = trials_with_stim_timing.audio_offset;
 trials.t_aud_go_on = trials_with_stim_timing.audio_go_onset;
 trials.t_aud_go_off = trials_with_stim_timing.audio_go_offset;
 trials.starts = trials.t_aud_syl_on - epochs.dur_fix('base'); % trial starts at beginning of baseline window - before vis onset, which comes 1sec earlier than audio stim in dbsseeq 
-trials.ends = trials.t_prod_off + epochs.dur_fix('postprod'); % trial ends at fixed time after voice offset
+trials.ends = trials.t_speech_off + epochs.dur_fix('postspeech'); % trial ends at fixed time after voice offset
 trials.duration = trials.ends - trials.starts; 
 trials.cons = cell(ntrials,3); 
 trials.vow = cel_tr; 
@@ -149,6 +150,8 @@ trials = removevars(trials,{'stim_condition','run_id'});
 trials = movevars(trials,{'trial_id','learn_con','word_accuracy','seq_accuracy','block_id','rime_error','word','cons','vow','ons_clust','rime'},'Before',1);
 
 %% test for response types 
+% we include stop trials only when looking at stim-epoch responses, ...
+.... because only this epoch (not stim or prep) looks identical regardless of go vs stop (the buzzer never plays during stim) 
 resp.bad_elc = cellfun(@(x)all(isnan(x)),resp.base);
 for ichan = 1:nchans
 
@@ -173,10 +176,10 @@ for ichan = 1:nchans
          prep_resp_nonnative = [prep_resp_novel; prep_resp_trained]; 
          prep_resp_nat = resp.prep{ichan}(good_gotrials & is_native_trial);
 
-         prod_resp_novel = resp.speech{ichan}(good_gotrials & is_novel_trial);
-         prod_resp_trained = resp.speech{ichan}(good_gotrials & is_trained_trial);
-         prod_resp_nonnative = [prod_resp_novel; prod_resp_trained]; 
-         prod_resp_nat = resp.speech{ichan}(good_gotrials & is_native_trial);
+         speech_resp_novel = resp.speech{ichan}(good_gotrials & is_novel_trial);
+         speech_resp_trained = resp.speech{ichan}(good_gotrials & is_trained_trial);
+         speech_resp_nonnative = [speech_resp_novel; speech_resp_trained]; 
+         speech_resp_nat = resp.speech{ichan}(good_gotrials & is_native_trial);
         
         % above/below-baseline response during the stim period
         [~, resp.p_stim(ichan)] = ttest2(resp.vis_audio_stim{ichan}(good_gotrials), zeros_vec_gotrials); 
@@ -184,65 +187,88 @@ for ichan = 1:nchans
         % above/below-baseline response during the prep period
         [~, resp.p_prep(ichan)] = ttest2(resp.prep{ichan}(good_gotrials), zeros_vec); 
     
-        % above/below-baseline response during the production period
-        [~, resp.p_prod(ichan)] = ttest2(resp.speech{ichan}(good_gotrials), zeros_vec); 
+        % above/below-baseline response during the speechuction period
+        [~, resp.p_speech(ichan)] = ttest2(resp.speech{ichan}(good_gotrials), zeros_vec); 
 
         % test for general task responsivity
         %%%% one way to make this metric more stringent would be: run anova on mean response in 4 periods: baseline, stim, prep, speech
-        resp.p_min_stim_prep_prod(ichan) = min([resp.p_stim(ichan), resp.p_prep(ichan), resp.p_prod(ichan)]);
-        resp.rspv(ichan) = resp.p_min_stim_prep_prod(ichan) < op.responsivity_alpha; 
+        resp.p_min_stim_prep_speech(ichan) = min([resp.p_stim(ichan), resp.p_prep(ichan), resp.p_speech(ichan)]);
+        resp.rspv(ichan) = resp.p_min_stim_prep_speech(ichan) < op.responsivity_alpha; 
 
          % preferential response for learning condition(s)
         resp.p_stim_learn(ichan) = anova1(resp.vis_audio_stim{ichan}(good_gotrials),trials.learn_con(good_gotrials),'off');
         resp.p_prep_learn(ichan) = anova1(resp.prep{ichan}(good_gotrials),trials.learn_con(good_gotrials),'off');
-        resp.p_prod_learn(ichan) = anova1(resp.speech{ichan}(good_gotrials),trials.learn_con(good_gotrials),'off');
+        resp.p_speech_learn(ichan) = anova1(resp.speech{ichan}(good_gotrials),trials.learn_con(good_gotrials),'off');
     
         % preference for native vs nonnative
          resp.p_stim_nn_v_nat(ichan) = anova1(resp.vis_audio_stim{ichan}(good_gotrials),is_native_trial(good_gotrials),'off');
             resp.sign_stim_nn_minus_nat(ichan) = sign( nanmean(stim_resp_nonnative) - nanmean(stim_resp_nat) ); 
         resp.p_prep_nn_v_nat(ichan) = anova1(resp.prep{ichan}(good_gotrials),is_native_trial(good_gotrials),'off');
             resp.sign_prep_nn_minus_nat(ichan) = sign( nanmean(prep_resp_nonnative) - nanmean(prep_resp_nat) ); 
-        resp.p_prod_nn_v_nat(ichan) = anova1(resp.speech{ichan}(good_gotrials),is_native_trial(good_gotrials),'off');
-            resp.sign_prod_nn_minus_nat(ichan) = sign( nanmean(prod_resp_nonnative) - nanmean(prod_resp_nat) ); 
+        resp.p_speech_nn_v_nat(ichan) = anova1(resp.speech{ichan}(good_gotrials),is_native_trial(good_gotrials),'off');
+            resp.sign_speech_nn_minus_nat(ichan) = sign( nanmean(speech_resp_nonnative) - nanmean(speech_resp_nat) ); 
 
          % preference for novel nonnative vs. trained nonnative (effect of training occurring only during Training phase... no natives)
          [~, resp.p_stim_novel_vs_trained(ichan)] = ttest2( stim_resp_novel, stim_resp_trained );      
             resp.sign_stim_novel_minus_trained(ichan) = sign( nanmean(stim_resp_novel) - nanmean(stim_resp_trained) ); 
          [~, resp.p_prep_novel_vs_trained(ichan)] = ttest2( prep_resp_novel, prep_resp_trained );      
             resp.sign_prep_novel_minus_trained(ichan) = sign( nanmean(prep_resp_novel) - nanmean(prep_resp_trained) ); 
-         [~, resp.p_prod_novel_vs_trained(ichan)] = ttest2( prod_resp_novel, prod_resp_trained );      
-            resp.sign_prod_novel_minus_trained(ichan) = sign( nanmean(prod_resp_novel) - nanmean(prod_resp_trained) ); 
+         [~, resp.p_speech_novel_vs_trained(ichan)] = ttest2( speech_resp_novel, speech_resp_trained );      
+            resp.sign_speech_novel_minus_trained(ichan) = sign( nanmean(speech_resp_novel) - nanmean(speech_resp_trained) ); 
 
-         % preference for native vs nonnative novel (most well-leared vs. least well-learned)
+         % preference for native vs nonnative novel (most well-learned vs. least well-learned)
          [~, resp.p_stim_novel_vs_nat(ichan)] = ttest2( stim_resp_novel, stim_resp_nat );      
             resp.sign_stim_novel_minus_nat(ichan) = sign( nanmean(stim_resp_novel) - nanmean(stim_resp_nat) ); 
          [~, resp.p_prep_novel_vs_nat(ichan)] = ttest2( prep_resp_novel, prep_resp_nat );      
             resp.sign_prep_novel_minus_nat(ichan) = sign( nanmean(prep_resp_novel) - nanmean(prep_resp_nat) ); 
-         [~, resp.p_prod_novel_vs_nat(ichan)] = ttest2( prod_resp_novel, prod_resp_nat );      
-            resp.sign_prod_novel_minus_nat(ichan) = sign( nanmean(prod_resp_novel) - nanmean(prod_resp_nat) ); 
+         [~, resp.p_speech_novel_vs_nat(ichan)] = ttest2( speech_resp_novel, speech_resp_nat );      
+            resp.sign_speech_novel_minus_nat(ichan) = sign( nanmean(speech_resp_novel) - nanmean(speech_resp_nat) ); 
     
          % preferential response for specific stim/phonemes
         resp.p_stim_syl(ichan) = anova1(resp.vis_audio_stim{ichan}(good_trials),trials.word(good_trials),'off'); % include stop trials
         resp.p_prep_syl(ichan) = anova1(resp.prep{ichan}(good_gotrials),trials.word(good_gotrials),'off');
-        resp.p_prod_syl(ichan) = anova1(resp.speech{ichan}(good_gotrials),trials.word(good_gotrials),'off');
+        resp.p_speech_syl(ichan) = anova1(resp.speech{ichan}(good_gotrials),trials.word(good_gotrials),'off');
 
         resp.p_stim_rime(ichan) = anova1(resp.vis_audio_stim{ichan}(good_trials),trials.rime(good_trials),'off'); % include stop trials
         resp.p_prep_rime(ichan) = anova1(resp.prep{ichan}(good_gotrials),trials.rime(good_gotrials),'off'); 
-        resp.p_prod_rime(ichan) = anova1(resp.speech{ichan}(good_gotrials),trials.rime(good_gotrials),'off');
+        resp.p_speech_rime(ichan) = anova1(resp.speech{ichan}(good_gotrials),trials.rime(good_gotrials),'off');
 
         resp.p_stim_vow(ichan) = anova1(resp.vis_audio_stim{ichan}(good_trials),trials.vow(good_trials),'off'); % include stop trials
         resp.p_prep_vow(ichan) = anova1(resp.prep{ichan}(good_gotrials),trials.vow(good_gotrials),'off'); 
-        resp.p_prod_vow(ichan) = anova1(resp.speech{ichan}(good_gotrials),trials.vow(good_gotrials),'off');
+        resp.p_speech_vow(ichan) = anova1(resp.speech{ichan}(good_gotrials),trials.vow(good_gotrials),'off');
+
+        for iepoch = 1:n_tuning_epochs
+            thisepoch = op.tuning_epochs{iepoch};
+            if strcmp(thisepoch,'stim')
+                trialinds = good_trials; 
+            else
+                trialinds = good_gotrials; 
+            end
+            
+            neural_response = resp{ichan,thisepoch}{1}(trialinds);
+
+            if ~all(isnan(neural_response))
+                % get syllable tuning after learning category has already been added to the model
+                [p_values] = anovan(neural_response, {trials.learn_con(trialinds), trials.word(trialinds)}, ...
+                    'sstype', 1, 'display', 'off');
+                resp{ichan,['p_',thisepoch,'_syl_crc']} = p_values(2); % syllable tuning corrected
+    
+                clear p_values trialinds thisepoch
+            else            % if not any good trials for this epoch
+                resp{ichan,['p_',thisepoch,'_syl_crc']} = nan;
+            end
+
+        end
 
        for iphon = 1:3
            resp.p_stim_cons(ichan,iphon) = anova1(resp.vis_audio_stim{ichan}(good_trials),trials.cons(good_trials,iphon),'off'); 
             resp.p_prep_cons(ichan,iphon) = anova1(resp.prep{ichan}(good_gotrials),trials.cons(good_gotrials,iphon),'off'); 
-            resp.p_prod_cons(ichan,iphon) = anova1(resp.speech{ichan}(good_gotrials),trials.cons(good_gotrials,iphon),'off'); 
+            resp.p_speech_cons(ichan,iphon) = anova1(resp.speech{ichan}(good_gotrials),trials.cons(good_gotrials,iphon),'off'); 
        end     
     end
 end
 
-resp.p_min_learn = min([resp.p_stim_learn, resp.p_prep_learn, resp.p_prod_learn],[],2);
+resp.p_min_learn = min([resp.p_stim_learn, resp.p_prep_learn, resp.p_speech_learn],[],2);
     
 resp.sub = cellstr(repmat(op.sub, nchans, 1));
 resp = movevars(resp,{'base','vis_audio_stim','prep','speech'},'After','HCPMMP1_weight_2');

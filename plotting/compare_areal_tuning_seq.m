@@ -1,8 +1,8 @@
  %%%% check whether there is a nonrandom distribution of significantly tuned electrodes across areas
   %%% load resp_all_subjects first
-% setpaths_dbs_seq()
+% 
 
-% load([PATH_RESULTS, filesep, 'resp_all_subjects.mat'])
+% setpaths_dbs_seq(); load([PATH_RESULTS, filesep, 'resp_all_subjects_hg.mat'])
 % 
 % close all
 
@@ -21,44 +21,48 @@ op.analyze_responsive_elcs_only = 1;
 
 
 % op.param = 'p_stim_learn';
-op.param = 'p_prep_learn';
-% op.param = 'p_prod_learn';
+% op.param = 'p_prep_learn';
+% op.param = 'p_speech_learn';
 
 % op.param = 'p_stim_nn_v_nat';
 % op.param = 'p_prep_nn_v_nat';
-% op.param = 'p_prod_nn_v_nat';
+% op.param = 'p_speech_nn_v_nat';
 
 % op.param = 'p_stim_novel_vs_trained';
 % op.param = 'p_prep_novel_vs_trained';
-% op.param = 'p_prod_novel_vs_trained';
+% op.param = 'p_speech_novel_vs_trained';
 
 % op.param = 'p_stim_novel_vs_nat';
 % op.param = 'p_prep_novel_vs_nat';
-% op.param = 'p_prod_novel_vs_nat';
+% op.param = 'p_speech_novel_vs_nat';
+
+% op.param = 'p_stim_syl_crc';
+% op.param = 'p_prep_syl_crc';
+op.param = 'p_speech_syl_crc';
 
 % op.param = 'p_stim_syl';
 % op.param = 'p_prep_syl';
-% op.param = 'p_prod_syl';
+% op.param = 'p_speech_syl';
 
 % op.param = 'p_stim_rime';
 % op.param = 'p_prep_rime';
-% op.param = 'p_prod_rime';
+% op.param = 'p_speech_rime';
 
 % op.param = {'p_stim_cons',1};
 % op.param = {'p_prep_cons',1};
-% op.param = {'p_prod_cons',1};
+% op.param = {'p_speech_cons',1};
 
 % op.param = {'p_stim_cons',2};
 % op.param = {'p_prep_cons',2};
-% op.param = {'p_prod_cons',2};
+% op.param = {'p_speech_cons',2};
 
 % op.param = {'p_stim_cons',3};
 % op.param = {'p_prep_cons',3};
-% op.param = {'p_prod_cons',3};
+% op.param = {'p_speech_cons',3};
 
 % op.param = 'p_stim_vow';
 % op.param = 'p_prep_vow';
-% op.param = 'p_prod_vow';
+% op.param = 'p_speech_vow';
 
 % op.alpha = 0.01; 
 op.alpha = 0.05; 

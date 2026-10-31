@@ -75,6 +75,7 @@ coh = ephys_coherence(subs, op)
 
 %% plotting example pair
 pair_row = 540;
+sync_ind = 1; 
 
 % --- TOGGLE SCALE MODE HERE ---
 % Choices: 'equal' (log-like index scale assuming y spacing is log) or 'linear' (true frequency spacing)
