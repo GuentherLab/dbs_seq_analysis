@@ -51,6 +51,7 @@ compname = getenv('COMPUTERNAME');
  % common paths
   PATH_DER = [PATH_DATA filesep 'derivatives'];
  PATH_SRC = [PATH_DATA filesep 'sourcedata'];
+ PATH_RESULTS_STOP = strrep(PATH_RESULTS, 'gotrials','stoptrials'); 
  PATH_RESULTS_FIGS = [PATH_RESULTS filesep 'figs']; 
  PATH_SUB_MASTER_TABLE = [PATH_DBSSEQ_CODE filesep 'dbs_seq_subjects_master.tsv']; 
  PATH_STIM_INFO_TABLE = [PATH_DBSSEQ_CODE, filesep, 'stim', filesep, 'stim_info_master_dbs_seq.xlsx']; 

@@ -9,8 +9,10 @@ subject_list_filename = [PATH_DBSSEQ_CODE, filesep, 'dbs_seq_subjects_master.tsv
 
 
 % freq_bands_to_analyze = {'beta','hg'}; 
-% freq_bands_to_analyze = {'beta'}; 
-freq_bands_to_analyze = {'hg'}; 
+freq_bands_to_analyze = {'beta'}; 
+% freq_bands_to_analyze = {'hg'}; 
+
+op.analyze_stop_trials = 1; % if true, analyze STOP trials only; if false, GO trials only
 
 op.art_crit = 'G'; 
 op.denoise_string = '_not_denoised'; %%% comment out??
@@ -19,6 +21,7 @@ op.keep_unwarped_timecourse = 0; % minimize file size
 
 op.baseline_method = 'subtract_then_divide'; % options: 'divide_then_subtract','subtract'
 
+op.do_crossnobis_analysis = 0; 
 
 subnums = [...
     1005;...
@@ -50,18 +53,24 @@ subs = bml_annot_read_tsv(subject_list_filename);
 subs = subs(cellfun(@(x)ismember(x,subnames),subs.sub), :); 
 nsubs = height(subs);
 
+if op.analyze_stop_trials
+    savedir = PATH_RESULTS_STOP; 
+else
+    savedir = PATH_RESULTS; 
+end
+
 nbands = length(freq_bands_to_analyze);
 for iband = 1:nbands % run full analysis, compile subjects, save results for all signals of interest
     op.resp_signal = freq_bands_to_analyze{iband};
-    compiled_responses_filepath = [PATH_RESULTS, filesep, 'resp_all_subjects_', op.resp_signal]; 
+    compiled_responses_filepath = [savedir, filesep, 'resp_all_subjects_', op.resp_signal]; 
 
     % run response type analysis on each subject individually
     for isub = 1:nsubs    
         op.sub = subs.sub{isub}
         [resp, trials, op] = response_types_seq(op);
         subs.paths{isub} = op.paths; 
-        savefile = [PATH_RESULTS, filesep, op.sub '_responses_' op.resp_signal];
-        save(savefile, 'trials','resp','op'); clear resp trials; op = rmfield(op,{'sub','paths','trials_to_analyze'}); 
+        subs.paths{isub}.resp =  [savedir, filesep, op.sub '_responses_' op.resp_signal, '.mat']; 
+        save(subs.paths{isub}.resp, 'trials','resp','op'); clear resp trials; op = rmfield(op,{'sub','paths','trials_to_analyze'}); 
     end
 
     
@@ -70,7 +79,7 @@ for iband = 1:nbands % run full analysis, compile subjects, save results for all
     resp_all = table; 
     for isub = 1:nsubs
         op.sub = subs.sub{isub};
-        load([PATH_RESULTS, filesep, op.sub, '_responses_', op.resp_signal],'resp','trials','op')
+        load(subs.paths{isub}.resp,'resp','trials','op')
         resp_all = [resp_all; resp(~resp.bad_elc,:)];
         subs.trials{isub} = trials; clear resp trials; op = rmfield(op,{'sub','paths','trials_to_analyze'}); 
     end
@@ -81,6 +90,6 @@ for iband = 1:nbands % run full analysis, compile subjects, save results for all
 
 end
 
-cd(PATH_RESULTS)
+cd(savedir)
 
 

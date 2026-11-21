@@ -17,6 +17,9 @@ op.sort_cond = 'learn_con'; op.sort_cond_vals = {'nat','nn_train','nn_nov'};
 % op.sort_cond = 'word_accuracy'; op.sort_cond_vals = [0 1]; 
 % op.sort_cond = 'seq_accuracy'; op.sort_cond_vals = [0 1]; 
 
+% op.sort_cond = 'is_stoptrial'; 
+% op.sort_cond = 'stop_response';  op.sort_cond_vals = [1 2 3]; 
+
 
 % % % % % % analyze coherence at these freq bands
 % op.freqs = [20, 100]; 
@@ -27,19 +30,45 @@ op.freqs = round(logspace(log10(1), log10(150), 50),1);
 % analyze coherence between these regions
 op.regions_to_analyze = {'IFG/IFS','STN','Thal','GP'}; 
 
-% % % % event = {'t_aud_syl_on';'t_aud_go_on';'t_prod_on'}; 
-% % % %     sync_events = table(event,nan(size(event)),nan(size(event)),'VariableNames',{'event','start','end'},'RowNames',event); clear event
-% % % % sync_events{'t_aud_syl_on','start'} = -1.5; % vis stim on starts 1sec before audio stim; baseline include 0.5s before vis stim on
-% % % %     sync_events{'t_aud_syl_on','end'} = 4; % end of trial, including time for beta baseline rebound
-% % % % sync_events{'t_aud_go_on','start'} = -3; % start about at baseline start
-% % % %     sync_events{'t_aud_go_on','end'} = 3; % end of trial, including time for beta baseline rebound
-% % % % sync_events{'t_prod_on','start'} = -3.5; % start about at baseline start
-% % % %     sync_events{'t_prod_on','end'} = 2.5; % end of trial, including time for beta baseline rebound
 
-event = {'t_prod_on'}; 
+
+%%%%%%%%%%%%%%%%%%%%%% PICK SYNC TIMEPOINTS AND WINDOW SIZE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% event = {'t_aud_syl_on';'t_aud_go_on';'t_prod_on'}; 
+%     sync_events = table(event,nan(size(event)),nan(size(event)),'VariableNames',{'event','start','end'},'RowNames',event); clear event
+% sync_events{'t_aud_syl_on','start'} = -1.5; % vis stim on starts 1sec before audio stim; baseline include 0.5s before vis stim on
+%     sync_events{'t_aud_syl_on','end'} = 4; % end of trial, including time for beta baseline rebound
+% sync_events{'t_aud_go_on','start'} = -3; % start about at baseline start
+%     sync_events{'t_aud_go_on','end'} = 3; % end of trial, including time for beta baseline rebound
+% sync_events{'t_prod_on','start'} = -3.5; % start about at baseline start
+%     sync_events{'t_prod_on','end'} = 2.5; % end of trial, including time for beta baseline rebound
+
+
+    %%% audio stim onset
+event = {'t_aud_syl_on'}; 
     sync_events = table(event,nan(size(event)),nan(size(event)),'VariableNames',{'event','start','end'},'RowNames',event); clear event
-sync_events{'t_prod_on','start'} = -3.5; % start about at baseline start
-    sync_events{'t_prod_on','end'} = 2.5; % end of trial, including time for beta baseline rebound
+sync_events{'t_aud_syl_on','start'} = -1.5; % vis stim on starts 1sec before audio stim; baseline include 0.5s before vis stim on
+    sync_events{'t_aud_syl_on','end'} = 4; % end of trial, including time for beta baseline rebound
+
+
+
+% speech onset 
+% event = {'t_prod_on'}; 
+%     sync_events = table(event,nan(size(event)),nan(size(event)),'VariableNames',{'event','start','end'},'RowNames',event); clear event
+        % sync_events{'t_prod_on','start'} = -3.5; % start about at baseline start
+        %     sync_events{'t_prod_on','end'} = 2.5; % end of trial, including time for beta baseline rebound
+
+
+% event = {'audio_stop_onset';'t_prod_on'};  %%%%% get error when running???? 
+%     sync_events = table(event,nan(size(event)),nan(size(event)),'VariableNames',{'event','start','end'},'RowNames',event); clear event
+%         sync_events{'audio_stop_onset','start'} = -3.5; % start about at baseline start
+%             sync_events{'audio_stop_onset','end'} = 2.5; % end of trial, including time for beta baseline rebound
+%         sync_events{'t_prod_on','start'} = -3.5; % start about at baseline start
+%                 sync_events{'t_prod_on','end'} = 2.5; % end of trial, including time for beta baseline rebound
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 
 
 op.fieldtrip_var_name = 'D_ref'; % variable name of the fieldtrip struct variable `
@@ -52,11 +81,11 @@ op.buffer_window_sec = 1; % 1 sec buffer around windows to avoid edge artifacts 
 %% create subs table with necessary paths
 
 setpaths_dbs_seq(); 
-subs_processed_file = fullfile(PATH_RESULTS, 'resp_all_subjects_hg.mat'); 
+op.subs_processed_file = fullfile(PATH_RESULTS, 'resp_all_subjects_beta.mat'); 
 op.savefile = fullfile(PATH_RESULTS, 'coh_all_subjects.mat'); 
 op.sync_events = sync_events; 
 
-load(subs_processed_file, 'subs'); % may take a few seconds because this file also contains large resp table which we are not loading
+load(op.subs_processed_file, 'subs'); % may take a few seconds because this file also contains large resp table which we are not loading
 
 
 nsubs= height(subs);
@@ -84,6 +113,7 @@ yscale_mode = 'equal';
 
 
 sync_event = 't_prod_on'; 
+
 coh1 = coh.coh{pair_row}; 
 xtime = coh1.time{sync_ind};
 tcon = coh1.trialconds{sync_event}; 

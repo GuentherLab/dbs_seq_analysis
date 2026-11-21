@@ -118,9 +118,17 @@ trials.duration = trials.ends - trials.starts;
 trials.cons = cell(ntrials,3); 
 trials.vow = cel_tr; 
 
-% don't bother analyzing stop trials, even though we could theoretically analyze the pre-go-beep portion of the trial
-.... it makes epoch logical parsing more confusing to only part of certain trials and the entirety of other trials
-op.trials_to_analyze = ~trials.is_stoptrial; 
+
+
+if op.analyze_stop_trials
+    op.trials_to_analyze = trials.is_stoptrial;     
+else
+        % don't bother analyzing stop trials, even though we could theoretically analyze the pre-go-beep portion of the trial
+        .... it makes epoch logical parsing more confusing to only part of certain trials and the entirety of other trials
+    op.trials_to_analyze = ~trials.is_stoptrial; 
+end
+
+
 op.electrodes_file = PATH_ELECTRODES; % provide electrodes file to append info to resp table
 [resp, trials] = get_epoched_responses(D_wavpow,trials,op);
 
@@ -268,8 +276,33 @@ for ichan = 1:nchans
     end
 end
 
-resp.p_min_learn = min([resp.p_stim_learn, resp.p_prep_learn, resp.p_speech_learn],[],2);
+%% --- Crossnobis Analysis ---
+if op.do_crossnobis_analysis
+    cnob_cfg = [];
+    cnob_cfg.target_var = 'word';
+    cnob_cfg.trial_condition_for_sorting = 'learn_con';  cnob_cfg.sort_cond_vals = {'nat','nn_train','nn_nov'}; 
+    cnob_cfg.epochs = op.epochs;
+    cnob_cfg.epochs_to_analyze = {'vis_audio_stim', 'prep', 'speech'};
+    cnob_cfg.output_vars = {'mean_dist', 'se_dist', 'snr', 'p_val', 'rdm'};
     
+    % Thresholds
+    cnob_cfg.min_trials_per_sort_cond = 10;    % Minimum trials in learn_con
+    cnob_cfg.min_trials_per_target_label = 2;  % Minimum trials per word
+    
+    % Performance & Method
+    cnob_cfg.cov_method = 'shrinkage';
+    cnob_cfg.proportion_of_max_folds = 1;
+    cnob_cfg.n_perm = 0; %%% number of permutations in permutation test; skip if zero
+    
+    resp = crossnobis_by_condition(resp, trials, cnob_cfg);
+end
+
+%%
+
+if ~op.analyze_stop_trials
+    resp.p_min_learn = min([resp.p_stim_learn, resp.p_prep_learn, resp.p_speech_learn],[],2);
+end
+
 resp.sub = cellstr(repmat(op.sub, nchans, 1));
 resp = movevars(resp,{'base','vis_audio_stim','prep','speech'},'After','HCPMMP1_weight_2');
 resp = movevars(resp,{'sub','chan','HCPMMP1_label_1'},'Before',1);
