@@ -12,7 +12,7 @@ subject_list_filename = [PATH_DBSSEQ_CODE, filesep, 'dbs_seq_subjects_master.tsv
 freq_bands_to_analyze = {'beta'}; 
 % freq_bands_to_analyze = {'hg'}; 
 
-op.analyze_stop_trials = 1; % if true, analyze STOP trials only; if false, GO trials only
+op.analyze_stop_trials = 0; % if true, analyze STOP trials only; if false, GO trials only... including stop trials may not be fully debugged
 
 op.art_crit = 'G'; 
 op.denoise_string = '_not_denoised'; %%% comment out??

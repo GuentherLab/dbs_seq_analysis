@@ -4,7 +4,7 @@ compname = getenv('COMPUTERNAME');
 
 %%%%% paths differentiated by matlab running locally vs. on server
   if strcmp(compname, 'NSSBML01') % if working on TURBO (BML server computer)
-      PATH_BML = 'C:\Program Files\Brain-Modulation-Lab\bml'; 
+     PATH_BML = 'C:\Program Files\Brain-Modulation-Lab\bml'; 
      PATH_IEEG_FT_FUNCS_AM = 'Y:\Documents\Code\ieeg_ft_funcs_am'; % ieeg processing code shared across AM projects
      PATH_DBSSEQ_CODE = 'Y:\Documents\Code\dbs_seq_analysis'; 
      PATH_LEADDBS = 'C:\Program Files\LeadDBS_Classic'; % classic, not updated version, is used for preprocessing
@@ -64,11 +64,9 @@ paths_to_add = {PATH_DATA;... % derivatives and (if on server) sourcedata
                     [PATH_DBSSEQ_CODE filesep 'preprocessing'];...
                         [PATH_DBSSEQ_CODE filesep 'preprocessing' filesep 'fieldtrip-master-rd']; % use fieldtrip functions modified by RD
                     [PATH_DBSSEQ_CODE filesep 'plotting'];  ...
-                    [PATH_DBSSEQ_CODE filesep 'coherence'];...
                     [PATH_DBSSEQ_CODE filesep 'mPraat-master'];  ...
                     [PATH_DBSSEQ_CODE filesep 'behavior_scoring'];.... 
                 PATH_IEEG_FT_FUNCS_AM;.... 
-                PATH_BML;... % Brain Modulation Lab repo
                 PATH_FIELDTRIP_CODE;...
                 PATH_SPM;... 
                 PATH_LEADDBS;...
@@ -91,11 +89,6 @@ end
 % if ft_defaults hasn't been run in this session or needs to be rurn, run it
 if ~contains(path,[PATH_FIELDTRIP_CODE, filesep, 'connectivity'])
     ft_defaults()
-end
-
-% if bml_defaults hasn't been run in this session or needs to be rurn, run it
-if ~contains(path,[PATH_BML, filesep, 'anat'])
-    bml_defaults()
 end
 
 addpath(fileparts(which('anova1'))); % make sure Matlab stats toolbox is on top, so that it's not superseded by fieldtrip/external/stats
