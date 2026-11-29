@@ -8,8 +8,8 @@ setpaths_dbs_seq()
 subject_list_filename = [PATH_DBSSEQ_CODE, filesep, 'dbs_seq_subjects_master.tsv']; 
 
 
-% freq_bands_to_analyze = {'beta','hg'}; 
-freq_bands_to_analyze = {'beta'}; 
+freq_bands_to_analyze = {'beta','hg'}; 
+% freq_bands_to_analyze = {'beta'}; 
 % freq_bands_to_analyze = {'hg'}; 
 
 op.analyze_stop_trials = 0; % if true, analyze STOP trials only; if false, GO trials only... including stop trials may not be fully debugged
@@ -49,7 +49,7 @@ subnums = [...
 
 %% set up sub list
 subnames = arrayfun(@(x)['DM',num2str(x)],subnums','UniformOutput',0);
-subs = bml_annot_read_tsv(subject_list_filename);
+subs = readtable(subject_list_filename,'FileType','text','delimiter','tab');
 subs = subs(cellfun(@(x)ismember(x,subnames),subs.sub), :); 
 nsubs = height(subs);
 

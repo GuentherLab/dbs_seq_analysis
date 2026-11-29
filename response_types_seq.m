@@ -43,9 +43,9 @@ load([PATH_FIELDTRIP, filesep, 'sub-', op.sub, '_ses-', SESSION, '_task-', TASK,
 
 % % trial timing info
 trials_file_beh = [PATH_ANNOT, filesep, 'sub-' op.sub, '_ses-', SESSION, '_task-',TASK,'_annot-produced-syllables.tsv'];
-trials = bml_annot_read_tsv(trials_file_beh);
-trials_with_stim_timing = bml_annot_read_tsv([PATH_ANNOT, filesep, 'sub-', op.sub, '_ses-', SESSION, '_task-',...
-    TASK, '_annot-trials.tsv']);
+trials = readtable(trials_file_beh,'FileType','text','delimiter','tab');
+trials_with_stim_timing = readtable([PATH_ANNOT, filesep, 'sub-', op.sub, '_ses-', SESSION, '_task-',...
+    TASK, '_annot-trials.tsv'],'FileType','text','delimiter','tab');
 
 stim_info = load_seq_stim_info(PATH_STIM_INFO_TABLE); % list of phonemes for all stim
 
@@ -105,8 +105,8 @@ nans_tr = nan(ntrials,1);
 cel_tr = cell(ntrials,1); 
 
 % info about our trial timing analysis window
-trials = renamevars(trials,{'starts','ends','duration'}, {'t_speech_on','t_speech_off','dur_speech'}); % make it clear that these times demarcate speech speechuction window
-trials.id = [];
+trials = renamevars(trials,{'onset','duration'}, {'t_speech_on','dur_speech'}); % make it clear that these times demarcate speech production window
+trials.t_speech_off = trials.t_speech_on + trials.dur_speech; 
 trials.t_vis_syl_on = trials_with_stim_timing.visual_onset; % these are nan for half of trials in DM1047
 trials.t_aud_syl_on = trials_with_stim_timing.audio_onset;
 trials.t_aud_syl_off = trials_with_stim_timing.audio_offset;

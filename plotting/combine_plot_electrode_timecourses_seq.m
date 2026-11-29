@@ -65,8 +65,8 @@ op.sort_cond = 'learn_con'; op.sort_cond_vals = {'nat','nn_train','nn_nov'};
 % op.sort_cond = 'is_nat';  op.sort_cond_vals = [0 1]; %
 % op.sort_cond = 'word'; op.sort_cond_vals = {}; 
 % op.sort_cond = 'vow'; op.sort_cond_vals = {}; 
-% op.sort_cond = 'word_accuracy'; op.sort_cond_vals = [0 1]; 
-% op.sort_cond = 'seq_accuracy'; op.sort_cond_vals = [0 1]; 
+% op.sort_cond = 'word_accuracy'; op.sort_cond_vals = [0 1]; % epenthesis counts as error 
+% op.sort_cond = 'seq_accuracy'; op.sort_cond_vals = [0 1];  % epenthesis does not count as error
 
 %% Which epochs to label with text annotations?
 % If empty: label all epochs
@@ -78,7 +78,7 @@ op.epochs_to_label = {'visual_stim','delay','speech'};  % Only show labels for t
 % op.epochs_to_label = {};  % label all epochs
 
 % op.regions_to_plot  = {'SMC','IFG/IFS','Thal'};
-op.regions_to_plot  = {'SMC','IFG/IFS','STG'};
+% op.regions_to_plot  = {'SMC','IFG/IFS','STG'};
 op.regions_to_plot = {}; % plot all regions
 
 %% Epoch visualization options
