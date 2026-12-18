@@ -23,8 +23,8 @@ field_default('op','baseline_method','subtract_then_divide'); % options: 'divide
 field_default('op','max_timecourse_base_ratio',50); % in each trial, if ratio of timecourse avg to baseline is higher than this, exclude the trial
 field_default('op','tuning_epochs',{'vis_audio_stim','prep','speech'}); % look at syl tuning in these epochs
 
-SESSION = 'intraop';
-TASK = 'smsl'; 
+op.ses = 'intraop';
+op.task = 'smsl'; 
 PATH_DER_SUB = [PATH_DER filesep 'sub-' op.sub];  
 PATH_PREPROC = [PATH_DER_SUB filesep 'preproc'];
 PATH_ANNOT = [PATH_DER_SUB filesep 'annot'];
@@ -32,20 +32,20 @@ PATH_FIELDTRIP = [PATH_DER_SUB filesep 'fieldtrip']; % fieldtrip data, not field
 PATH_ELECTRODES = [PATH_ANNOT filesep 'sub-' op.sub '_electrodes.tsv']; 
 
 PATH_SRC_SUB = [PATH_SRC filesep 'sub-' op.sub];  
-PATH_SRC_SESS = [PATH_SRC_SUB filesep 'ses-' SESSION]; 
+PATH_SRC_SESS = [PATH_SRC_SUB filesep 'ses-' op.ses]; 
 PATH_AUDIO = [PATH_SRC_SESS filesep 'audio']; 
 PATH_TASK = [PATH_SRC_SESS filesep 'task']; 
 
 
 %% load data 
-load([PATH_FIELDTRIP, filesep, 'sub-', op.sub, '_ses-', SESSION, '_task-', TASK,...
+load([PATH_FIELDTRIP, filesep, 'sub-', op.sub, '_ses-', op.ses, '_task-', op.task,...
     '_ft-', op.resp_signal, '.mat'],'D_wavpow')
 
 % % trial timing info
-trials_file_beh = [PATH_ANNOT, filesep, 'sub-' op.sub, '_ses-', SESSION, '_task-',TASK,'_annot-produced-syllables.tsv'];
+trials_file_beh = [PATH_ANNOT, filesep, 'sub-' op.sub, '_ses-', op.ses, '_task-',op.task,'_annot-produced-syllables.tsv'];
 trials = readtable(trials_file_beh,'FileType','text','delimiter','tab');
-trials_with_stim_timing = readtable([PATH_ANNOT, filesep, 'sub-', op.sub, '_ses-', SESSION, '_task-',...
-    TASK, '_annot-trials.tsv'],'FileType','text','delimiter','tab');
+trials_with_stim_timing = readtable([PATH_ANNOT, filesep, 'sub-', op.sub, '_ses-', op.ses, '_task-',...
+    op.task, '_annot-trials.tsv'],'FileType','text','delimiter','tab');
 
 stim_info = load_seq_stim_info(PATH_STIM_INFO_TABLE); % list of phonemes for all stim
 
@@ -314,9 +314,9 @@ resp = resp(~contains(resp.chan,'dbs_R'),:);
 resp = define_brain_regions(resp); 
 
 paths.electrodes = PATH_ELECTRODES;
-paths.fieldtrip_ref = [PATH_FIELDTRIP, filesep, 'sub-',op.sub, '_ses-',SESSION, '_task-',TASK, '_ft-raw-filt_ar-',op.art_crit, '_ref.mat']; 
+paths.fieldtrip_ref = [PATH_FIELDTRIP, filesep, 'sub-',op.sub, '_ses-',op.ses, '_task-',op.task, '_ft-raw-filt_ar-',op.art_crit, '_ref.mat']; 
 paths.trials_beh = trials_file_beh; 
-paths.artifact_manual = [PATH_ANNOT, filesep, 'sub-' op.sub '_ses-' SESSION, '_task-',TASK, '_artifact-manual.tsv']; 
+paths.artifact_manual = [PATH_ANNOT, filesep, 'sub-' op.sub '_ses-' op.ses, '_task-',op.task, '_artifact-manual.tsv']; 
 paths.resp = [PATH_RESULTS, filesep, op.sub '_responses_' op.resp_signal, '.mat'];
 op.paths = paths; 
 op_out = op; 
