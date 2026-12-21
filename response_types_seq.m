@@ -130,6 +130,7 @@ end
 
 
 op.electrodes_file = PATH_ELECTRODES; % provide electrodes file to append info to resp table
+op.baseline_source = 'trials'; %%% do baselining for these events using baselines from the preceding trial baseline, with the same baselining methods/parameters %%%% 'none','trials','run_window'
 [resp, trials] = get_epoched_responses(D_wavpow,trials,op);
 
 
